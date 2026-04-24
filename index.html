@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium 3D Glow Heart</title>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle at center, #1a0000 0%, #000 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            filter: drop-shadow(0 0 10px rgba(255, 0, 50, 0.5));
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="premiumHeart"></canvas>
+
+<script>
+    const canvas = document.getElementById('premiumHeart');
+    const ctx = canvas.getContext('2d');
+
+    let width, height, scale;
+    let particles = [];
+    const text = "I Love You";
+
+    function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        scale = Math.min(width, height) / 40;
+    }
+
+    window.addEventListener('resize', init);
+    init();
+
+    class HeartParticle {
+        constructor(angle, offset) {
+            this.angle = angle;
+            this.offset = offset; // ३D गहिराईको लागि
+            this.speed = 0.005;   // एकदमै स्मूथ र स्लो गति
+            this.rotation = Math.random() * Math.PI * 2;
+        }
+
+        draw() {
+            this.rotation += this.speed;
+
+            // ३D Heart Rotation Math
+            const x = 16 * Math.pow(Math.sin(this.angle), 3);
+            const y = -(13 * Math.cos(this.angle) - 5 * Math.cos(2 * this.angle) - 2 * Math.cos(3 * this.angle) - Math.cos(4 * this.angle));
+            
+            // Rotation on Y-axis for 3D effect
+            const z = Math.sin(this.rotation + this.angle) * 10;
+            const xRot = x * Math.cos(this.rotation) - z * Math.sin(this.rotation);
+            const zRot = x * Math.sin(this.rotation) + z * Math.cos(this.rotation);
+
+            // Perspective projection
+            const perspective = 500 / (500 + zRot * 5);
+            const drawX = width / 2 + xRot * scale * perspective;
+            const drawY = height / 2 + y * scale * perspective;
+
+            const alpha = (perspective - 0.5) * 1.5;
+            
+            ctx.save();
+            ctx.translate(drawX, drawY);
+            ctx.scale(perspective, perspective);
+            
+            // Premium Glowing Text
+            ctx.shadowBlur = 15 * perspective;
+            ctx.shadowColor = "rgba(255, 0, 50, 0.8)";
+            ctx.fillStyle = `rgba(255, 50, 80, ${alpha})`;
+            ctx.font = `bold ${scale * 0.8}px 'Segoe UI', Arial`;
+            ctx.textAlign = "center";
+            ctx.fillText(text, 0, 0);
+            
+            ctx.restore();
+        }
+    }
+
+    // मुटु बनाउन पार्टिकल्स सेट गर्ने (अक्षर धेरै नखादियोस् भनेर मिलाइएको छ)
+    function setup() {
+        particles = [];
+        for (let i = 0; i < 25; i++) {
+            particles.push(new HeartParticle((i / 25) * Math.PI * 2, i));
+        }
+    }
+
+    function render() {
+        // Trail effect लाई कम गरेर सफा बनाइएको
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.fillRect(0, 0, width, height);
+
+        particles.forEach(p => p.draw());
+        requestAnimationFrame(render);
+    }
+
+    setup();
+    render();
+</script>
+</body>
+</html>
